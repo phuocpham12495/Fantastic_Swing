@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-05-08T08:45:00+07:00",
+  "adr_title": "Kiến trúc 3 độ khó với Procedural Level Generation, Death Walls và Patrol Enemies",
+  "design_pattern": "ECS-lite + Strategy Pattern + State Machine + Procedural Generation. Game.js là FSM 8-state điều phối. Difficulty chọn tại runtime quyết định level set (data-driven). Enemy dùng waypoint path following AI. Level generator dùng seeded RNG cho deterministic output.",
+  "dependencies": {
+    "vite": "^8.0.0"
+  },
+  "trade_offs": {
+    "considered": [
+      "Phương án A: Hardcode 30 levels (10 Easy + 10 Medium + 10 Hard) - Kiểm soát chính xác layout nhưng ~1500 dòng data, khó maintain, khó balance.",
+      "Phương án B: Procedural generator với seeded RNG - Code gọn (~200 dòng), scalable (dễ thêm levels/difficulty), deterministic. Nhược điểm: levels có thể kém thú vị hơn hand-crafted.",
+      "Phương án C: Hybrid - Hand-craft một số levels quan trọng (level 1, level 10), generate phần còn lại. Tốt nhất nhưng complexity cao hơn.",
+      "Phương án D: Runtime procedural (khác nhau mỗi lần chơi) - Thú vị nhưng không reproducible, khó debug, có thể tạo impossible levels."
+    ],
+    "chosen": "Phương án B: Procedural generator với seeded RNG",
+    "reason": "Cần tạo 30 levels mà không bloat codebase. Seeded RNG cho output nhất quán qua sessions (level 5 Hard luôn giống nhau). Generator tạo levels tại module load time nên không ảnh hưởng runtime. Params dễ tweak: worldWidth, platCount, wallCount, enemyCount đều scale theo levelNum. 3 loại enemy path patterns (oval, horizontal sweep, vertical patrol) tạo variety. Death walls sinh ở 3 vị trí types (bên platform, trên platform, free-standing) đảm bảo không chặn hoàn toàn đường đi."
+  }
+}

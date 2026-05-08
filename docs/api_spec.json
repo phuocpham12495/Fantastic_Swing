@@ -1,0 +1,85 @@
+{
+  "timestamp": "2026-05-08T08:45:00+07:00",
+  "openapi": "3.0.0",
+  "endpoints": [
+    {
+      "description": "Game không có HTTP endpoints - ứng dụng client-side thuần túy chạy trên Canvas 2D."
+    }
+  ],
+  "schemas": {
+    "GameState": {
+      "type": "object",
+      "properties": {
+        "state": { "type": "string", "enum": ["MENU", "MODE_SELECT", "DIFFICULTY_SELECT", "PLAYING", "LEVEL_COMPLETE", "GAME_OVER", "WIN", "ENDLESS"] },
+        "gameMode": { "type": "string", "enum": ["NORMAL", "ENDLESS", null] },
+        "difficulty": { "type": "number", "enum": [0, 1, 2], "description": "0=Easy, 1=Medium, 2=Hard" },
+        "currentLevel": { "type": "number", "description": "Index level hiện tại (0-9)" },
+        "totalLevels": { "type": "number", "default": 10 },
+        "timer": { "type": "number" },
+        "deaths": { "type": "number" },
+        "difficultyName": { "type": "string", "enum": ["Easy", "Medium", "Hard"] }
+      }
+    },
+    "Level": {
+      "type": "object",
+      "description": "Dữ liệu level sinh từ procedural generator",
+      "properties": {
+        "name": { "type": "string", "description": "Tên level tiếng Việt" },
+        "playerStart": { "$ref": "#/schemas/Point" },
+        "platforms": { "type": "array", "items": { "$ref": "#/schemas/Platform" } },
+        "grapplePoints": { "type": "array", "items": { "$ref": "#/schemas/Point" } },
+        "goal": { "$ref": "#/schemas/Rect" },
+        "deathWalls": { "type": "array", "items": { "$ref": "#/schemas/Rect" }, "description": "Chỉ Medium + Hard" },
+        "enemies": { "type": "array", "items": { "$ref": "#/schemas/EnemyDef" }, "description": "Chỉ Hard" }
+      }
+    },
+    "EnemyDef": {
+      "type": "object",
+      "description": "Định nghĩa enemy trong level data",
+      "properties": {
+        "path": { "type": "array", "items": { "$ref": "#/schemas/Point" }, "description": "Waypoints để loop (min 2)" },
+        "speed": { "type": "number", "description": "Tốc độ di chuyển (px/s), 60-140" }
+      }
+    },
+    "Enemy_Runtime": {
+      "type": "object",
+      "description": "Enemy instance tại runtime",
+      "properties": {
+        "position": { "$ref": "#/schemas/Point" },
+        "width": { "type": "number", "default": 28 },
+        "height": { "type": "number", "default": 28 },
+        "currentIndex": { "type": "number", "description": "Index path hiện tại" },
+        "t": { "type": "number", "description": "Interpolation 0-1 giữa 2 waypoints" },
+        "prevPositions": { "type": "array", "items": { "$ref": "#/schemas/Point" }, "description": "Trail effect, max 6" },
+        "bounds": { "$ref": "#/schemas/Rect", "description": "AABB hitbox, computed property" }
+      }
+    },
+    "DeathWall": {
+      "type": "object",
+      "description": "Tường đỏ chết chạm - static AABB",
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" }
+      }
+    },
+    "HAZARD_CONFIG": {
+      "type": "object",
+      "description": "Cấu hình visual cho death walls và enemies",
+      "properties": {
+        "DEATH_WALL_COLOR": { "default": "#cc2244" },
+        "DEATH_WALL_BORDER_COLOR": { "default": "#ff4466" },
+        "DEATH_WALL_GLOW_COLOR": { "default": "rgba(255, 40, 80, 0.25)" },
+        "ENEMY_COLOR": { "default": "#ff3333" },
+        "ENEMY_WIDTH": { "default": 28 },
+        "ENEMY_HEIGHT": { "default": 28 },
+        "ENEMY_BASE_SPEED": { "default": 80 }
+      }
+    },
+    "Point": { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+    "Rect": { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "width": { "type": "number" }, "height": { "type": "number" } } },
+    "Platform": { "$ref": "#/schemas/Rect" }
+  },
+  "auth_requirements": "Không yêu cầu xác thực. Game chạy hoàn toàn offline, client-side."
+}

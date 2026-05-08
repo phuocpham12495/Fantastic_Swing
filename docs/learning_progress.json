@@ -1,0 +1,77 @@
+{
+  "timestamp": "2026-05-08T08:45:00+07:00",
+  "concepts_covered": [
+    "Canvas 2D API (fillRect, strokeRect, arc, translate, rotate, roundRect, globalAlpha, clip, setLineDash)",
+    "Game Loop Pattern (requestAnimationFrame + delta time)",
+    "Entity-Component-System (ECS-lite) Architecture",
+    "Finite State Machine (FSM) - 8 states cho Game, 3 states cho EndlessMode",
+    "Vector2 Math (add, sub, normalize, dot product, scale)",
+    "AABB Collision Detection và Resolution (MTV)",
+    "Constraint-based Physics (rope swing)",
+    "Procedural Content Generation (seeded RNG, deterministic output)",
+    "ES Modules (import/export) và Project Structure",
+    "Event-driven Input Handling",
+    "Camera System (lerp-based smooth follow)",
+    "Strategy Pattern (delegate Normal vs Endless mode, difficulty-based level sets)",
+    "Waypoint Path Following AI (enemy patrol loops)",
+    "Data-Driven Difficulty (cùng logic, khác data)",
+    "Pseudo-Random Number Generator (linear congruential generator)",
+    "Canvas Clipping (ctx.clip() cho hazard stripe pattern)",
+    "Trail Effect (lưu previous positions cho motion trail rendering)"
+  ],
+  "skill_mastery_pct": {
+    "canvas_2d_rendering": 88,
+    "game_loop_architecture": 92,
+    "state_machine_design": 90,
+    "physics_simulation": 78,
+    "collision_detection": 85,
+    "vector_math": 82,
+    "procedural_generation": 80,
+    "input_handling": 87,
+    "modular_code_architecture": 85,
+    "es_modules": 92,
+    "ui_ux_design": 78,
+    "game_design_patterns": 82,
+    "ai_pathfinding": 65,
+    "data_driven_design": 80
+  },
+  "knowledge_gaps": [
+    "Fixed timestep game loop (hiện dùng variable timestep)",
+    "A* / Navmesh pathfinding (hiện chỉ dùng waypoint following)",
+    "Audio API (Web Audio API / Howler.js - chưa triển khai)",
+    "Sprite/Animation system (hiện dùng primitive shapes)",
+    "Touch input handling cho mobile",
+    "localStorage/IndexedDB cho persistent data",
+    "Object pooling cho enemies/particles ở scale lớn",
+    "Continuous Collision Detection (CCD)",
+    "Scene transitions với animations (fade/slide)",
+    "Behavior Trees / Steering Behaviors cho AI phức tạp hơn"
+  ],
+  "recommended_exercises": [
+    {
+      "title": "Enemy AI nâng cao",
+      "description": "Thêm Steering Behaviors: enemies đuổi theo player khi gần, patrol khi xa. Triển khai Line-of-Sight detection.",
+      "skills": ["Steering Behaviors", "Seek/Flee AI", "Line of Sight", "State Machine AI"]
+    },
+    {
+      "title": "Hand-Crafted Boss Levels",
+      "description": "Tạo level 10 mỗi difficulty là boss fight: enemy lớn với attack patterns, weak points, health bar.",
+      "skills": ["Boss Design", "Attack Patterns", "Health System", "Phase-Based AI"]
+    },
+    {
+      "title": "Level Editor UI",
+      "description": "Tạo in-game level editor: drag-drop platforms, draw enemy paths, place grapple points. Export/Import JSON.",
+      "skills": ["Tool Development", "Drag & Drop", "Serialization", "UI Design"]
+    },
+    {
+      "title": "Particle Effects Engine",
+      "description": "Particle system: bụi tiếp đất, sparks khi chạm tường đỏ, explosion khi chết, confetti khi win.",
+      "skills": ["Particle Systems", "Object Pooling", "Visual Effects"]
+    },
+    {
+      "title": "Progressive Difficulty Curve",
+      "description": "Phân tích và tối ưu difficulty curve: đo completion rate mỗi level, điều chỉnh generator params cho smooth progression.",
+      "skills": ["Game Balance", "Analytics", "Difficulty Curves", "Playtesting"]
+    }
+  ]
+}

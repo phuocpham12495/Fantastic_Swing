@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-05-08T08:45:00+07:00",
+  "metrics": {
+    "build_time_ms": 76,
+    "bundle_size_kb": 33.76,
+    "bundle_size_gzip_kb": 10.03,
+    "lighthouse_targets": {
+      "performance": 95,
+      "seo": 80,
+      "accessibility": 70,
+      "best_practices": 90
+    },
+    "runtime_memory_usage": "Thấp - Canvas 2D không tạo DOM nodes. Level data sinh tại module load (~30 level objects, ~50KB heap). Runtime: Normal mode Easy ~15 entities, Medium ~25 entities (thêm death walls), Hard ~35 entities (thêm enemies). Enemies lưu prevPositions (max 6 mỗi enemy). Tổng runtime memory < 2MB cho worst case.",
+    "frame_budget_analysis": {
+      "target_fps": 60,
+      "frame_budget_ms": 16.67,
+      "estimated_update_ms": "< 1.5ms (physics + collision + enemy updates)",
+      "estimated_render_ms": "< 3ms (Canvas 2D primitives, ~40-60 draw calls cho Hard mode)",
+      "headroom": "~12ms - thoải mái"
+    }
+  },
+  "level_generation_analysis": {
+    "total_levels": 30,
+    "generation_time": "< 1ms (tại module load, không ảnh hưởng runtime)",
+    "max_entities_per_level": {
+      "easy_level_10": "13 platforms + 9 grapple points + 1 goal = 23 entities",
+      "medium_level_10": "23 entities + 11 death walls = 34 entities",
+      "hard_level_10": "34 entities + 7 enemies = 41 entities"
+    },
+    "collision_checks_per_frame": {
+      "easy": "~13 platform AABB checks",
+      "medium": "~13 platform + ~11 death wall = ~24 AABB checks",
+      "hard": "~24 + ~7 enemy = ~31 AABB checks"
+    }
+  },
+  "comparison_history": [
+    {
+      "session": "Session 1 (Base game)",
+      "bundle_gzip_kb": 5.80,
+      "levels": 3,
+      "entities_types": 3
+    },
+    {
+      "session": "Session 2 (+ Endless mode)",
+      "bundle_gzip_kb": 7.50,
+      "levels": "3 + endless",
+      "entities_types": 3
+    },
+    {
+      "session": "Session 3 (+ 3 difficulties x 10 levels)",
+      "bundle_gzip_kb": 10.03,
+      "levels": "30 + endless",
+      "entities_types": 5,
+      "note": "Tăng 2.53KB gzip cho 27 levels mới + enemy system + death walls + level generator. Rất hiệu quả nhờ procedural generation."
+    }
+  ],
+  "status": "PASS"
+}

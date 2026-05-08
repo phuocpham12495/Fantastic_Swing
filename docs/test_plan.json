@@ -1,0 +1,154 @@
+{
+  "timestamp": "2026-05-08T08:45:00+07:00",
+  "unit_tests": [
+    {
+      "module": "Enemy",
+      "tests": [
+        "constructor khởi tạo position = path[0]",
+        "update() interpolate đúng giữa 2 waypoints (t tính theo speed/segmentLength)",
+        "update() advance currentIndex khi t >= 1",
+        "update() loop lại index 0 khi hết path (modulo)",
+        "update() không crash khi path.length < 2",
+        "prevPositions lưu tối đa 6 vị trí trước",
+        "bounds getter tính AABB đúng từ position và width/height"
+      ]
+    },
+    {
+      "module": "CollisionSystem - Hazards",
+      "tests": [
+        "checkDeathWalls() trả về true khi player overlap death wall",
+        "checkDeathWalls() trả về false khi player không chạm",
+        "checkDeathWalls() trả về false khi deathWalls null hoặc rỗng",
+        "checkEnemies() trả về true khi player overlap enemy bounds",
+        "checkEnemies() trả về false khi player cách xa enemies",
+        "checkEnemies() trả về false khi enemies null hoặc rỗng",
+        "checkDeathWalls() kiểm tra tất cả walls (not just first)"
+      ]
+    },
+    {
+      "module": "Level Generator",
+      "tests": [
+        "seededRng trả về giá trị 0-1",
+        "seededRng cùng seed cho cùng sequence",
+        "generatePlatforms tạo đúng số platforms",
+        "generatePlatforms: platform đầu tiên x=0, width>=200",
+        "generatePlatforms: platforms sorted by x",
+        "generateDeathWalls tạo đúng count walls",
+        "generateDeathWalls: walls nằm trong worldWidth",
+        "generateEnemies tạo đúng count enemies",
+        "generateEnemies: mỗi enemy có path.length >= 2",
+        "buildLevel(difficulty=0): deathWalls rỗng, enemies rỗng",
+        "buildLevel(difficulty=1): có deathWalls, enemies rỗng",
+        "buildLevel(difficulty=2): có cả deathWalls và enemies",
+        "buildLevel: worldWidth tăng theo levelNum",
+        "LEVELS_BY_DIFFICULTY có 3 entries, mỗi entry 10 levels"
+      ]
+    },
+    {
+      "module": "Game - Difficulty Select",
+      "tests": [
+        "MODE_SELECT chọn Normal → DIFFICULTY_SELECT (không thẳng PLAYING)",
+        "DIFFICULTY_SELECT: W/S thay đổi selectedDifficultyIndex 0-2",
+        "DIFFICULTY_SELECT: click/space/enter → startNormalMode(difficulty)",
+        "DIFFICULTY_SELECT: Esc quay về MODE_SELECT",
+        "startNormalMode() set activeLevels đúng theo difficulty",
+        "startNormalMode() set totalLevels = 10",
+        "_loadLevel() tạo Enemy instances từ level.enemies",
+        "_loadLevel() copy deathWalls từ level data",
+        "_getGameState() include deathWalls, enemies, difficultyName"
+      ]
+    },
+    {
+      "module": "RenderSystem - Hazards",
+      "tests": [
+        "renderDeathWalls() vẽ glow rectangle xung quanh wall",
+        "renderDeathWalls() vẽ pulse effect (globalAlpha thay đổi)",
+        "renderDeathWalls() vẽ diagonal hazard stripes bên trong",
+        "renderEnemies() vẽ trail từ prevPositions",
+        "renderEnemies() vẽ circular body với pulse",
+        "renderEnemies() vẽ eyes và mouth",
+        "renderUI() hiển thị difficultyName nếu có"
+      ]
+    }
+  ],
+  "integration_scenarios": [
+    {
+      "scenario": "Easy mode gameplay loop",
+      "steps": [
+        "MENU → MODE_SELECT → DIFFICULTY_SELECT → chọn Easy",
+        "Chơi 10 levels - không có death walls hay enemies",
+        "Level 10 hoàn thành → WIN screen hiển thị 'Easy'",
+        "Verify: deathWalls rỗng, enemies rỗng ở tất cả levels"
+      ]
+    },
+    {
+      "scenario": "Medium mode - death wall collision",
+      "steps": [
+        "Chọn Medium difficulty",
+        "Levels có death walls đỏ hiển thị với glow + stripes",
+        "Player chạm death wall → GAME_OVER ('Died! Restarting...')",
+        "Respawn cùng level, deaths counter tăng",
+        "Verify: enemies rỗng ở tất cả Medium levels"
+      ]
+    },
+    {
+      "scenario": "Hard mode - enemy patrol collision",
+      "steps": [
+        "Chọn Hard difficulty",
+        "Enemies hiển thị di chuyển theo loop paths",
+        "Enemy trail effect hiển thị đúng",
+        "Player chạm enemy → GAME_OVER",
+        "Verify: cả death walls và enemies có mặt"
+      ]
+    },
+    {
+      "scenario": "Difficulty switching",
+      "steps": [
+        "Chơi Easy level 3 → Esc → MENU",
+        "Chọn Normal → Medium → bắt đầu level 1 (fresh start)",
+        "Verify: timer reset, deaths reset, levels đổi sang Medium set"
+      ]
+    }
+  ],
+  "e2e_flows": [
+    {
+      "user_story": "Người chơi mới muốn thử từ Easy trước",
+      "steps": [
+        "Mở game → MENU → click → MODE_SELECT",
+        "Chọn 'NORMAL MODE' → DIFFICULTY_SELECT",
+        "Thấy 3 options: Easy (xanh), Medium (vàng), Hard (đỏ)",
+        "Chọn Easy → bắt đầu level 1 'Khởi Đầu Nhẹ Nhàng'",
+        "Chơi qua 10 levels → WIN screen hiển thị difficulty + stats"
+      ]
+    },
+    {
+      "user_story": "Người chơi muốn thử thách với Hard mode",
+      "steps": [
+        "Vào DIFFICULTY_SELECT → chọn Hard",
+        "Thấy death walls đỏ + enemies di chuyển trên màn hình",
+        "Tránh death walls và enemies bằng grappling hook",
+        "Chạm enemy → 'Died! Restarting...' → respawn",
+        "Vượt qua level 10 'Thử Thách Tối Thượng' → WIN"
+      ]
+    },
+    {
+      "user_story": "Navigation flow hoàn chỉnh",
+      "steps": [
+        "MENU → click → MODE_SELECT",
+        "Bấm Esc → quay MENU",
+        "click → MODE_SELECT → chọn Normal → DIFFICULTY_SELECT",
+        "Bấm Esc → quay MODE_SELECT",
+        "Chọn Endless → ENDLESS mode",
+        "Bấm Esc → quay MENU"
+      ]
+    }
+  ],
+  "ci_cd_config": {
+    "build_tool": "Vite 8",
+    "build_command": "npx vite build",
+    "output_directory": "dist/",
+    "test_framework": "Chưa cài đặt (khuyến nghị Vitest cho unit tests)",
+    "lint_tool": "Chưa cài đặt (khuyến nghị ESLint)",
+    "deploy_target": "Static hosting (Vercel/Netlify/GitHub Pages)"
+  }
+}
