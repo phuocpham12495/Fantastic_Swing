@@ -1,18 +1,23 @@
 {
-  "timestamp": "2026-05-08T08:45:00+07:00",
-  "adr_title": "Kiến trúc 3 độ khó với Procedural Level Generation, Death Walls và Patrol Enemies",
-  "design_pattern": "ECS-lite + Strategy Pattern + State Machine + Procedural Generation. Game.js là FSM 8-state điều phối. Difficulty chọn tại runtime quyết định level set (data-driven). Enemy dùng waypoint path following AI. Level generator dùng seeded RNG cho deterministic output.",
+  "timestamp": "2026-05-08T09:20:00+07:00",
+  "adr_title": "Cross-platform: Touch Controls + Capacitor Android Wrapper",
+  "design_pattern": "Input Abstraction + Responsive Scaling + Native Shell (Capacitor WebView). InputSystem facade che giấu keyboard/mouse/touch differences. Canvas CSS scaling giữ aspect ratio. Capacitor wrap dist/ folder thành Android APK.",
   "dependencies": {
-    "vite": "^8.0.0"
+    "vite": "^8.0.0",
+    "@capacitor/core": "latest",
+    "@capacitor/cli": "latest",
+    "@capacitor/android": "latest"
   },
   "trade_offs": {
     "considered": [
-      "Phương án A: Hardcode 30 levels (10 Easy + 10 Medium + 10 Hard) - Kiểm soát chính xác layout nhưng ~1500 dòng data, khó maintain, khó balance.",
-      "Phương án B: Procedural generator với seeded RNG - Code gọn (~200 dòng), scalable (dễ thêm levels/difficulty), deterministic. Nhược điểm: levels có thể kém thú vị hơn hand-crafted.",
-      "Phương án C: Hybrid - Hand-craft một số levels quan trọng (level 1, level 10), generate phần còn lại. Tốt nhất nhưng complexity cao hơn.",
-      "Phương án D: Runtime procedural (khác nhau mỗi lần chơi) - Thú vị nhưng không reproducible, khó debug, có thể tạo impossible levels."
+      "Phương án A: Virtual joystick (analog) - Cho phép movement tinh vi hơn nhưng game chỉ cần 3 directions (left/right/none) + jump. Overkill.",
+      "Phương án B: On-screen buttons (4 nút: left/right/jump/grapple) - Phù hợp với discrete input của game. Dễ implement, dễ hiểu.",
+      "Phương án C: Gesture-based (swipe left/right, tap jump) - Thú vị nhưng khó combine với grapple mechanic (cần position).",
+      "Phương án D: Tilt controls (accelerometer) - Gimmicky, không chính xác, khó test trên emulator.",
+      "Phương án E: React Native thay Capacitor - Overkill cho web game, cần bridge layer phức tạp.",
+      "Phương án F: Cordova thay Capacitor - Legacy, Capacitor là successor chính thức, API hiện đại hơn."
     ],
-    "chosen": "Phương án B: Procedural generator với seeded RNG",
-    "reason": "Cần tạo 30 levels mà không bloat codebase. Seeded RNG cho output nhất quán qua sessions (level 5 Hard luôn giống nhau). Generator tạo levels tại module load time nên không ảnh hưởng runtime. Params dễ tweak: worldWidth, platCount, wallCount, enemyCount đều scale theo levelNum. 3 loại enemy path patterns (oval, horizontal sweep, vertical patrol) tạo variety. Death walls sinh ở 3 vị trí types (bên platform, trên platform, free-standing) đảm bảo không chặn hoàn toàn đường đi."
+    "chosen": "Phương án B + Capacitor: On-screen buttons + Capacitor Android",
+    "reason": "Game dùng discrete inputs (left/right/jump/click). 4 buttons map trực tiếp sang keyboard equivalents. Multi-touch cho phép giữ left + nhấn jump cùng lúc. Capacitor modern, well-maintained, CLI-friendly cho CMD build. APK build = npm run build + cap sync + gradlew assembleDebug."
   }
 }

@@ -1,0 +1,15 @@
+{
+  "appId": "com.phuocit95.fantasticswing",
+  "appName": "Fantastic Swing",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0a0a1a"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0a0a1a"
+    }
+  }
+}

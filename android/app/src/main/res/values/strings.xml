@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fantastic Swing</string>
+    <string name="title_activity_main">Fantastic Swing</string>
+    <string name="package_name">com.phuocit95.fantasticswing</string>
+    <string name="custom_url_scheme">com.phuocit95.fantasticswing</string>
+</resources>

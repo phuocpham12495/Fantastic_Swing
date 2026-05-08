@@ -1,58 +1,41 @@
 {
-  "timestamp": "2026-05-08T08:45:00+07:00",
+  "timestamp": "2026-05-08T09:20:00+07:00",
   "metrics": {
-    "build_time_ms": 76,
-    "bundle_size_kb": 33.76,
-    "bundle_size_gzip_kb": 10.03,
+    "build_time_ms": 154,
+    "bundle_size_kb": 38.33,
+    "bundle_size_gzip_kb": 11.18,
     "lighthouse_targets": {
       "performance": 95,
       "seo": 80,
       "accessibility": 70,
       "best_practices": 90
     },
-    "runtime_memory_usage": "Thấp - Canvas 2D không tạo DOM nodes. Level data sinh tại module load (~30 level objects, ~50KB heap). Runtime: Normal mode Easy ~15 entities, Medium ~25 entities (thêm death walls), Hard ~35 entities (thêm enemies). Enemies lưu prevPositions (max 6 mỗi enemy). Tổng runtime memory < 2MB cho worst case.",
+    "runtime_memory_usage": "Thấp. Touch system thêm ~1KB cho _activeTouches map + touch zones object. Responsive scaling chỉ dùng CSS, không thay đổi canvas buffer.",
     "frame_budget_analysis": {
       "target_fps": 60,
       "frame_budget_ms": 16.67,
-      "estimated_update_ms": "< 1.5ms (physics + collision + enemy updates)",
-      "estimated_render_ms": "< 3ms (Canvas 2D primitives, ~40-60 draw calls cho Hard mode)",
-      "headroom": "~12ms - thoải mái"
+      "estimated_update_ms": "< 1.5ms",
+      "estimated_render_ms": "< 3.5ms (thêm touch button rendering ~0.5ms)",
+      "headroom": "~11.5ms"
     }
   },
-  "level_generation_analysis": {
-    "total_levels": 30,
-    "generation_time": "< 1ms (tại module load, không ảnh hưởng runtime)",
-    "max_entities_per_level": {
-      "easy_level_10": "13 platforms + 9 grapple points + 1 goal = 23 entities",
-      "medium_level_10": "23 entities + 11 death walls = 34 entities",
-      "hard_level_10": "34 entities + 7 enemies = 41 entities"
-    },
-    "collision_checks_per_frame": {
-      "easy": "~13 platform AABB checks",
-      "medium": "~13 platform + ~11 death wall = ~24 AABB checks",
-      "hard": "~24 + ~7 enemy = ~31 AABB checks"
-    }
+  "touch_performance": {
+    "coordinate_transform_overhead": "Negligible - 2 multiplications per touch event",
+    "zone_hit_test": "O(4) - always 4 zones to check",
+    "multi_touch_support": "Map-based, O(1) lookup per touch identifier",
+    "render_touch_buttons": "4 roundRect + 4 fillText per frame khi isTouchDevice = true"
+  },
+  "apk_metrics": {
+    "estimated_apk_size_mb": "~5-8 MB (WebView runtime + web assets)",
+    "web_assets_size_kb": 39.61,
+    "startup_time": "< 2s on mid-range Android device",
+    "orientation": "Landscape locked (sensorLandscape)"
   },
   "comparison_history": [
-    {
-      "session": "Session 1 (Base game)",
-      "bundle_gzip_kb": 5.80,
-      "levels": 3,
-      "entities_types": 3
-    },
-    {
-      "session": "Session 2 (+ Endless mode)",
-      "bundle_gzip_kb": 7.50,
-      "levels": "3 + endless",
-      "entities_types": 3
-    },
-    {
-      "session": "Session 3 (+ 3 difficulties x 10 levels)",
-      "bundle_gzip_kb": 10.03,
-      "levels": "30 + endless",
-      "entities_types": 5,
-      "note": "Tăng 2.53KB gzip cho 27 levels mới + enemy system + death walls + level generator. Rất hiệu quả nhờ procedural generation."
-    }
+    { "session": "Session 1", "bundle_gzip_kb": 5.80 },
+    { "session": "Session 2 (+ Endless)", "bundle_gzip_kb": 7.50 },
+    { "session": "Session 3 (+ 3 difficulties)", "bundle_gzip_kb": 10.03 },
+    { "session": "Session 4 (+ Touch + Capacitor)", "bundle_gzip_kb": 11.18, "note": "Tăng 1.15KB cho touch system + responsive scaling. Capacitor runtime không nằm trong bundle." }
   ],
   "status": "PASS"
 }

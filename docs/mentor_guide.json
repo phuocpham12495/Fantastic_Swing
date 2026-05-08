@@ -1,17 +1,13 @@
 {
-  "timestamp": "2026-05-08T08:45:00+07:00",
-  "entry_point_analysis": "Entry point: index.html → src/main.js → new Game(canvas).start(). Game.js là orchestrator trung tâm quản lý FSM 8 states: MENU → MODE_SELECT → {DIFFICULTY_SELECT → PLAYING (Normal) | ENDLESS}. Normal mode dùng ECS-lite pattern (Player, GrapplePoint, Enemy entities + Physics, Grapple, Collision, Render systems). Endless mode delegate sang EndlessMode.js. Level data sinh procedurally từ seeded RNG tại build time - 30 levels (3 difficulties x 10 maps).",
-  "state_flow": "Luồng state chính: MENU -[click]→ MODE_SELECT -[Normal]→ DIFFICULTY_SELECT -[Easy/Medium/Hard]→ PLAYING → LEVEL_COMPLETE → ... → WIN. MODE_SELECT -[Endless]→ ENDLESS. Esc chain: bất kỳ state → lùi 1 bước hoặc về MENU. Normal mode data flow: Game giữ activeLevels (ref đến LEVELS_BY_DIFFICULTY[difficulty]). _loadLevel() tạo Player, GrapplePoints, copy platforms + deathWalls, instantiate Enemy objects. Update loop: player input → grapple → physics → collision (platforms) → enemy.update(dt) → hazard checks (death/deathWalls/enemies) → camera. Enemy có internal state: currentIndex + t (interpolation) trên path array.",
-  "cache_strategy": "Không có network calls. Level data sinh 1 lần khi module load (LEVELS_BY_DIFFICULTY = Object với 3 arrays x 10 levels). Seeded RNG đảm bảo levels identical mỗi lần chạy. Enemy positions tính mỗi frame (không cache). RenderSystem giữ camera position cached + lerp. Stars dùng deterministic seed. Death wall visual (stripes) tính mỗi frame nhưng rất nhẹ (canvas clip + lines).",
+  "timestamp": "2026-05-08T09:20:00+07:00",
+  "entry_point_analysis": "Entry point: index.html → src/main.js → Game.start(). main.js giờ thêm resizeCanvas() cho responsive scaling. InputSystem detect touch device tự động và expose touch zones. Game.js FSM 8 states, delegate Endless sang EndlessMode.js. Android: Capacitor wrap dist/ trong WebView, MainActivity.java set fullscreen + landscape.",
+  "state_flow": "Input flow mới: Touch events → _canvasTouchPos() scale theo canvas CSS size → _hitZone() check 4 button zones → set touchButtons flags. isKeyDown() merge keyboard + touch (KeyA = touchButtons.left, KeyD = touchButtons.right, Space = touchButtons.jump). consumeClick() shared giữa mouse và touch. Grapple button set mouse.clicked + mouse.down. Non-zone touch truyền trực tiếp vào mouse position (dùng cho menu tap + grapple aim).",
+  "cache_strategy": "Không có network calls. Touch zones tính 1 lần trong constructor (_calcTouchZones). Canvas resize event handler dùng CSS sizing (không thay đổi canvas internal resolution). Level data cached tại module load.",
   "design_patterns_notes": [
-    "Game Loop Pattern: requestAnimationFrame + delta time capping (50ms). Tách update/render rõ ràng.",
-    "ECS-lite: Entities chứa data (Player, GrapplePoint, Enemy). Systems chứa logic. Game.js orchestrates.",
-    "State Machine: Game.js dùng FSM 8 states. EndlessMode có FSM 3 states riêng.",
-    "Strategy Pattern: Difficulty selection chọn level set khác nhau. Game chạy cùng logic nhưng data khác (deathWalls, enemies).",
-    "Procedural Generation: Seeded RNG sinh deterministic levels. 5 hàm generator: platforms, grapplePoints, deathWalls, enemies, buildLevel. Seed = difficulty*1000 + level*137 + 42.",
-    "Waypoint Path Following: Enemy.update() interpolates giữa path[currentIndex] và path[nextIndex]. t += speed*dt/segmentLength. Khi t>=1 advance index, modulo cho loop.",
-    "Module Pattern: EndlessMode self-contained. levelData exports LEVELS_BY_DIFFICULTY + DIFFICULTY enum.",
-    "Observer-lite: InputSystem thu thập events, systems đọc mỗi frame.",
-    "Data-Driven Difficulty: Cùng gameplay logic, khác data. Easy = platforms only. Medium += deathWalls. Hard += enemies. Generator params scale theo difficulty level."
+    "Input Abstraction: InputSystem che giấu sự khác biệt keyboard/mouse/touch. Game logic không cần biết input source - gọi isKeyDown('KeyA') hoạt động cho cả keyboard lẫn touch button.",
+    "Zone-based Touch: 4 vùng chạm cố định (left, right, jump, grapple) ở bottom screen. Multi-touch supported qua _activeTouches map.",
+    "Responsive Scaling: Canvas internal resolution cố định (1200x600). CSS width/height scale giữ aspect ratio. Touch coordinates transform ngược lại qua scaleX/scaleY.",
+    "Native Shell Pattern: Capacitor wrap web app trong Android WebView. MainActivity override cho fullscreen. AndroidManifest set landscape.",
+    "Feature Detection: isTouchDevice flag quyết định render on-screen buttons hay text hints."
   ]
 }

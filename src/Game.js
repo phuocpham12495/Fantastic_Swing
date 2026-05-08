@@ -60,6 +60,7 @@ export class Game {
     this.endlessMode = null;
     this.activeLevels = LEVELS;
 
+    this._backBtnRect = null;
     this._boundLoop = this._gameLoop.bind(this);
   }
 
@@ -139,7 +140,7 @@ export class Game {
 
       case STATE.ENDLESS:
         this.endlessMode.update(dt);
-        if (this.inputSystem.isKeyDown('Escape')) {
+        if (this.inputSystem.isKeyDown('Escape') || this._checkBackButtonTouch()) {
           this.inputSystem.keys['Escape'] = false;
           this._returnToMenu();
         }
@@ -311,10 +312,22 @@ export class Game {
 
     this.renderSystem.updateCamera(player, dt);
 
-    if (this.inputSystem.isKeyDown('Escape')) {
+    if (this.inputSystem.isKeyDown('Escape') || this._checkBackButtonTouch()) {
       this.inputSystem.keys['Escape'] = false;
       this._returnToMenu();
     }
+  }
+
+  _checkBackButtonTouch() {
+    if (!this._backBtnRect || !this.inputSystem.isTouchDevice) return false;
+    const b = this._backBtnRect;
+    const mx = this.inputSystem.mouse.x;
+    const my = this.inputSystem.mouse.y;
+    if (this.inputSystem.mouse.clicked && mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) {
+      this.inputSystem.consumeClick();
+      return true;
+    }
+    return false;
   }
 
   _render(dt) {
@@ -332,6 +345,7 @@ export class Game {
         break;
       case STATE.PLAYING:
         this.renderSystem.render(this._getGameState(), dt);
+        if (this.inputSystem.isTouchDevice) this._renderBackButton(ctx);
         break;
       case STATE.LEVEL_COMPLETE:
         this.renderSystem.render(this._getGameState(), dt);
@@ -348,6 +362,7 @@ export class Game {
         break;
       case STATE.ENDLESS:
         this.endlessMode.render(dt);
+        if (this.inputSystem.isTouchDevice) this._renderEndlessTouchHint(ctx);
         this._renderBackHint(ctx);
         break;
     }
@@ -523,10 +538,41 @@ export class Game {
   }
 
   _renderBackHint(ctx) {
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.font = '12px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('Esc - Menu', 15, GAME_CONFIG.HEIGHT - 15);
+    if (this.inputSystem.isTouchDevice) {
+      this._renderBackButton(ctx);
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.font = '12px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Esc - Menu', 15, GAME_CONFIG.HEIGHT - 15);
+    }
+  }
+
+  _renderBackButton(ctx) {
+    const bx = 10, by = 10, bw = 60, bh = 36;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 8);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('BACK', bx + bw / 2, by + bh / 2 + 5);
+    this._backBtnRect = { x: bx, y: by, w: bw, h: bh };
+  }
+
+  _renderEndlessTouchHint(ctx) {
+    const w = GAME_CONFIG.WIDTH;
+    const h = GAME_CONFIG.HEIGHT;
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.font = '14px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Tap anywhere to flap', w / 2, h - 20);
   }
 
   _renderOverlay(ctx, text, color) {
@@ -601,6 +647,7 @@ export class Game {
       timer: this.timer,
       deaths: this.deaths,
       difficultyName: DIFFICULTY_NAMES[this.difficulty],
+      inputSystem: this.inputSystem,
     };
   }
 }

@@ -1,145 +1,87 @@
 {
-  "timestamp": "2026-05-08T08:45:00+07:00",
+  "timestamp": "2026-05-08T09:20:00+07:00",
   "feature_priority": {
     "P0": [
       "Hệ thống di chuyển nhân vật (A/D + nhảy Space)",
       "Cơ chế Grappling Hook (click để bắn, giữ để đu, thả để bay)",
       "Vật lý đu dây với bảo toàn động lượng",
-      "Phát hiện va chạm với nền tảng (platforms)",
-      "Màn hình chọn chế độ chơi (Normal / Endless)",
-      "Chế độ Endless - Flappy Bird style với pipes, scoring, endless gameplay",
-      "Hệ thống 3 độ khó: Easy / Medium / Hard",
-      "30 levels tổng cộng (10 maps mỗi độ khó, tăng dần chiều dài)",
-      "Death walls (tường đỏ) cho Medium + Hard - chạm là chết",
-      "Moving enemies (kẻ thù di chuyển theo loop path) cho Hard"
+      "3 độ khó (Easy/Medium/Hard) x 10 maps = 30 levels",
+      "Death walls (Medium+) và patrol enemies (Hard)",
+      "Chế độ Endless (Flappy Bird style)",
+      "Touch controls cho mobile (on-screen buttons)",
+      "Capacitor Android build pipeline",
+      "Responsive canvas scaling"
     ],
     "P1": [
-      "Menu và navigation flow hoàn chỉnh (MENU → MODE → DIFFICULTY → PLAY)",
-      "Procedural level generation với seeded RNG cho 30 levels nhất quán",
-      "Camera smooth follow player",
-      "UI hiển thị difficulty / level / timer / deaths",
-      "Visual effects: death wall glow + stripes, enemy trail + face",
-      "Esc key navigation chain quay lại từng bước"
+      "Menu navigation hoàn chỉnh (MENU → MODE → DIFFICULTY → PLAY)",
+      "Back button cho touch devices",
+      "Fullscreen landscape orientation trên Android",
+      "Procedural level generation với seeded RNG",
+      "Visual effects: death wall glow, enemy trail"
     ],
     "P2": [
-      "Âm thanh (nhảy, grapple, death, pipe pass, enemy nearby warning)",
-      "Particle effects (bụi tiếp đất, trail đu dây, death explosion)",
-      "Speed run timer với leaderboard localStorage",
-      "Mobile touch controls",
-      "Lưu progress/best scores vào localStorage"
+      "Âm thanh (Web Audio API)",
+      "Particle effects",
+      "localStorage persistence (scores)",
+      "iOS build (Capacitor iOS)",
+      "Haptic feedback cho touch"
     ],
     "P3": [
-      "Level editor cho người chơi tự thiết kế",
-      "Custom difficulty settings (số enemies, tốc độ, gap size)",
-      "Multiplayer/Ghost racing",
+      "Level editor",
+      "Multiplayer",
       "Achievement system",
-      "Skin/Character customization",
-      "Boss fights ở level 10 mỗi difficulty"
+      "Play Store / App Store publishing"
     ]
   },
   "sprint_breakdown": [
     {
-      "sprint": 1,
-      "duration": "Ngày 1-2",
-      "status": "Hoàn thành",
-      "tasks": [
-        "Khởi tạo dự án Vite + cấu trúc thư mục",
-        "Triển khai Player entity + InputSystem",
-        "Triển khai PhysicsSystem + CollisionSystem",
-        "RenderSystem với canvas 2D"
-      ]
+      "sprint": 1, "status": "Hoàn thành",
+      "tasks": ["Core engine + ECS architecture + 3 levels"]
     },
     {
-      "sprint": 2,
-      "duration": "Ngày 3-5",
-      "status": "Hoàn thành",
-      "tasks": [
-        "Triển khai GrappleSystem (attach, swing, detach)",
-        "Thiết kế 3 level ban đầu",
-        "Game state machine + Camera + UI"
-      ]
+      "sprint": 2, "status": "Hoàn thành",
+      "tasks": ["Endless mode + mode selection"]
     },
     {
-      "sprint": 3,
-      "duration": "Ngày 6",
-      "status": "Hoàn thành",
-      "tasks": [
-        "Thêm Endless Mode (Flappy Bird style)",
-        "Mode selection screen",
-        "Esc key navigation"
-      ]
+      "sprint": 3, "status": "Hoàn thành",
+      "tasks": ["3 difficulties x 10 levels + enemies + death walls"]
     },
     {
-      "sprint": 4,
-      "duration": "Ngày 7",
-      "status": "Hoàn thành",
-      "tasks": [
-        "Hệ thống 3 độ khó (Easy/Medium/Hard)",
-        "Procedural level generator - 30 levels",
-        "Death walls entity + rendering + collision",
-        "Enemy entity với loop path AI",
-        "Enemy rendering (trail, face, pulse)",
-        "Difficulty selection screen",
-        "Enhanced HUD + WIN screen"
-      ]
+      "sprint": 4, "status": "Hoàn thành",
+      "tasks": ["Touch controls + Capacitor Android + responsive scaling + APK build docs"]
     },
     {
-      "sprint": 5,
-      "duration": "Ngày 8-9 (tùy chọn)",
-      "status": "Chưa bắt đầu",
-      "tasks": [
-        "Audio system cho tất cả modes",
-        "Particle effects engine",
-        "localStorage persistence (scores, progress)",
-        "Mobile responsive + touch controls",
-        "Level polish và balancing"
-      ]
+      "sprint": 5, "status": "Chưa bắt đầu",
+      "tasks": ["Audio, particles, localStorage, iOS, polish"]
     }
   ],
   "dependency_graph": {
-    "main.js": ["Game.js"],
+    "main.js": ["Game.js", "config/index.js"],
     "Game.js": ["Player.js", "GrapplePoint.js", "Enemy.js", "InputSystem.js", "PhysicsSystem.js", "GrappleSystem.js", "CollisionSystem.js", "RenderSystem.js", "levelData.js", "EndlessMode.js"],
+    "InputSystem.js": ["config/index.js"],
+    "RenderSystem.js": ["config/index.js", "GameMath.js"],
     "EndlessMode.js": ["config/index.js", "GameMath.js"],
     "Enemy.js": ["config/index.js"],
-    "Player.js": ["GameMath.js", "config/index.js"],
-    "GrapplePoint.js": ["GameMath.js", "config/index.js"],
-    "PhysicsSystem.js": ["config/index.js", "GameMath.js"],
-    "GrappleSystem.js": ["config/index.js", "GameMath.js"],
-    "CollisionSystem.js": ["config/index.js"],
-    "RenderSystem.js": ["config/index.js", "GameMath.js"],
-    "levelData.js": [],
-    "InputSystem.js": []
+    "capacitor.config.json": ["dist/"]
   },
   "risk_assessment": [
     {
-      "risk": "Procedural levels không chơi được (gaps quá rộng, platforms trùng nhau)",
+      "risk": "Touch controls khó thao tác trên màn hình nhỏ",
       "probability": "Trung bình",
       "impact": "Cao",
-      "mitigation": "Dùng seeded RNG cho deterministic output. Platforms sorted by X, first platform forced at x=0 width>=200. Level testing mỗi difficulty. Có thể tweak generator params trong levelData.js."
+      "mitigation": "Nút 70x70px đủ lớn cho ngón tay. Grapple trong Normal mode cần mouse position - hiện dùng nearest grapple point. Có thể thêm auto-aim cho touch."
     },
     {
-      "risk": "Death walls chặn đường duy nhất dẫn đến impossible level",
-      "probability": "Thấp-Trung bình",
-      "impact": "Cao",
-      "mitigation": "Death walls sinh ở vị trí relative to platforms (bên cạnh, phía trên), không bao giờ chặn hoàn toàn gap. Grapple points sinh ở giữa gaps đảm bảo luôn có đường đi trên không."
-    },
-    {
-      "risk": "Enemies quá khó né trong không gian hẹp",
-      "probability": "Trung bình",
+      "risk": "WebView performance trên Android yếu",
+      "probability": "Thấp",
       "impact": "Trung bình",
-      "mitigation": "Enemy paths sinh relative to platforms. 3 loại paths: oval quanh platform, horizontal sweep, vertical patrol. Tốc độ 60-140px/s đủ chậm để phản xạ."
+      "mitigation": "Game nhẹ (Canvas 2D, <60 draw calls). Frame budget >12ms headroom. Test trên thiết bị thực."
     },
     {
-      "risk": "Performance giảm ở levels cao (nhiều enemies + death walls)",
+      "risk": "Capacitor version incompatible với Android SDK",
       "probability": "Thấp",
       "impact": "Thấp",
-      "mitigation": "Level 10 Hard: max ~7 enemies + ~11 death walls = ~18 extra entities. AABB checks O(n) vẫn nhanh. Canvas 2D draw calls ~50-60 max."
-    },
-    {
-      "risk": "Seeded RNG tạo level gần giống nhau ở các difficulty khác nhau",
-      "probability": "Thấp",
-      "impact": "Thấp",
-      "mitigation": "Seed formula: difficulty*1000 + levelNum*137 + 42. Đảm bảo mỗi difficulty+level combo có seed unique."
+      "mitigation": "Đã test với Capacitor latest + Android SDK 33+. Gradle wrapper đi kèm project."
     }
   ]
 }

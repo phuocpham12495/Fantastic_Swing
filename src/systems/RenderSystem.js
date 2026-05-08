@@ -246,9 +246,39 @@ export class RenderSystem {
     yOff += 20;
     ctx.fillText(`Deaths: ${gameState.deaths}`, 20, yOff);
 
-    ctx.fillStyle = '#ffcc00';
-    ctx.font = '12px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('A/D: Move | Space: Jump | Click: Grapple | Esc: Menu', GAME_CONFIG.WIDTH / 2, GAME_CONFIG.HEIGHT - 15);
+    if (gameState.inputSystem && gameState.inputSystem.isTouchDevice) {
+      this._renderTouchControls(ctx, gameState.inputSystem);
+    } else {
+      ctx.fillStyle = '#ffcc00';
+      ctx.font = '12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('A/D: Move | Space: Jump | Click: Grapple | Esc: Menu', GAME_CONFIG.WIDTH / 2, GAME_CONFIG.HEIGHT - 15);
+    }
+  }
+
+  _renderTouchControls(ctx, inputSystem) {
+    const zones = inputSystem.touchZones;
+    const btns = inputSystem.touchButtons;
+    const labels = { left: '<', right: '>', jump: 'JMP', grapple: 'GRP' };
+    const colors = { left: '#4488ff', right: '#4488ff', jump: '#00ff88', grapple: '#ffd700' };
+
+    for (const [name, z] of Object.entries(zones)) {
+      const active = btns[name];
+      ctx.fillStyle = active ? `rgba(255,255,255,0.25)` : `rgba(255,255,255,0.10)`;
+      ctx.beginPath();
+      ctx.roundRect(z.x, z.y, z.w, z.h, 12);
+      ctx.fill();
+
+      ctx.strokeStyle = active ? colors[name] : 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = active ? 3 : 1.5;
+      ctx.beginPath();
+      ctx.roundRect(z.x, z.y, z.w, z.h, 12);
+      ctx.stroke();
+
+      ctx.fillStyle = active ? '#ffffff' : colors[name];
+      ctx.font = 'bold 18px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(labels[name], z.x + z.w / 2, z.y + z.h / 2 + 6);
+    }
   }
 }

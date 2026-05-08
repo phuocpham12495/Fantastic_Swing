@@ -1,108 +1,54 @@
 {
-  "timestamp": "2026-05-08T08:45:00+07:00",
+  "timestamp": "2026-05-08T09:20:00+07:00",
   "session_log": [
     {
       "step": 1,
-      "decision_reasoning": "Khởi tạo dự án với Vite vì spec khuyến nghị. Chọn vanilla JS thay Phaser để tối đa learning value. Tạo cấu trúc thư mục ECS-lite theo Technical Design Document.",
-      "action_taken": "npm init -y, npm install --save-dev vite, tạo thư mục src/config, src/entities, src/systems, src/utils, src/levels, docs",
+      "decision_reasoning": "Khởi tạo dự án với Vite, vanilla JS, cấu trúc ECS-lite.",
+      "action_taken": "npm init, npm install vite, tạo thư mục src/config, src/entities, src/systems, src/utils, src/levels, docs.",
       "affected_files": ["package.json", "src/", "docs/"]
     },
     {
       "step": 2,
-      "decision_reasoning": "Định nghĩa tất cả hằng số game trong một file config trung tâm. Tách thành GAME_CONFIG, PLAYER_CONFIG, GRAPPLE_CONFIG, LEVEL_CONFIG để dễ điều chỉnh balance.",
-      "action_taken": "Tạo src/config/index.js với tất cả game constants.",
-      "affected_files": ["src/config/index.js"]
+      "decision_reasoning": "Định nghĩa constants, tạo core entities và systems.",
+      "action_taken": "Tạo config, Vector2, Player, GrapplePoint, InputSystem, PhysicsSystem, GrappleSystem, CollisionSystem, RenderSystem.",
+      "affected_files": ["src/config/index.js", "src/utils/GameMath.js", "src/entities/", "src/systems/"]
     },
     {
       "step": 3,
-      "decision_reasoning": "Tạo utility Vector2 class để xử lý toán vector 2D.",
-      "action_taken": "Tạo src/utils/GameMath.js với Vector2 class và helper functions.",
-      "affected_files": ["src/utils/GameMath.js"]
+      "decision_reasoning": "Game.js orchestrator + 3 levels + entry point.",
+      "action_taken": "Tạo Game.js, levelData.js, main.js, index.html.",
+      "affected_files": ["src/Game.js", "src/levels/levelData.js", "src/main.js", "index.html"]
     },
     {
       "step": 4,
-      "decision_reasoning": "Player entity chỉ chứa data, tuân thủ ECS pattern.",
-      "action_taken": "Tạo src/entities/Player.js với position, velocity, bounds getter.",
-      "affected_files": ["src/entities/Player.js"]
+      "decision_reasoning": "Session 2: Thêm Endless mode (Flappy Bird style) + mode selection.",
+      "action_taken": "Tạo EndlessMode.js, thêm ENDLESS_CONFIG, mở rộng Game.js FSM.",
+      "affected_files": ["src/endless/EndlessMode.js", "src/config/index.js", "src/Game.js"]
     },
     {
       "step": 5,
-      "decision_reasoning": "GrapplePoint là static entity với position cố định.",
-      "action_taken": "Tạo src/entities/GrapplePoint.js.",
-      "affected_files": ["src/entities/GrapplePoint.js"]
+      "decision_reasoning": "Session 3: Thêm 3 difficulty levels (Easy/Medium/Hard) với 10 maps mỗi loại. Procedural generator + Enemy entity + death walls.",
+      "action_taken": "Tạo Enemy.js, viết lại levelData.js với seeded generator, thêm HAZARD_CONFIG, mở rộng CollisionSystem, RenderSystem, Game.js.",
+      "affected_files": ["src/entities/Enemy.js", "src/levels/levelData.js", "src/config/index.js", "src/systems/CollisionSystem.js", "src/systems/RenderSystem.js", "src/Game.js"]
     },
     {
       "step": 6,
-      "decision_reasoning": "InputSystem tách riêng xử lý input khỏi game logic.",
-      "action_taken": "Tạo src/systems/InputSystem.js với key/mouse tracking.",
-      "affected_files": ["src/systems/InputSystem.js"]
+      "decision_reasoning": "Session 4: Thêm touch controls cho mobile + Capacitor cho Android APK build. Quyết định dùng on-screen buttons (left/right/jump/grapple) thay vì virtual joystick vì game mechanics dùng discrete input (move/jump), không cần analog. Canvas scaling responsive cho mọi screen size. Capacitor wrap web app trong Android WebView.",
+      "action_taken": "Viết lại InputSystem.js: thêm touch event handlers, touch zones (4 buttons), _canvasTouchPos cho coordinate transform có scale. Cập nhật RenderSystem._renderTouchControls() vẽ 4 nút điều khiển semi-transparent. Cập nhật main.js với resizeCanvas() responsive. Cập nhật index.html: viewport meta, touch-action:none, user-select:none. Cập nhật Game.js: back button cho touch, pass inputSystem vào gameState.",
+      "affected_files": ["src/systems/InputSystem.js", "src/systems/RenderSystem.js", "src/main.js", "index.html", "src/Game.js"]
     },
     {
       "step": 7,
-      "decision_reasoning": "PhysicsSystem đơn giản: gravity, friction, integration.",
-      "action_taken": "Tạo src/systems/PhysicsSystem.js.",
-      "affected_files": ["src/systems/PhysicsSystem.js"]
+      "decision_reasoning": "Cài đặt và cấu hình Capacitor cho Android. Chọn app ID com.phuocit95.fantasticswing. Set landscape orientation + fullscreen trong AndroidManifest.xml. Override MainActivity.java để ẩn status bar + keep screen on.",
+      "action_taken": "npm install @capacitor/core @capacitor/cli @capacitor/android. npx cap init + npx cap add android. Cấu hình capacitor.config.json, AndroidManifest.xml (sensorLandscape), MainActivity.java (fullscreen + keep screen on). npx cap sync android.",
+      "affected_files": ["package.json", "capacitor.config.json", "android/app/src/main/AndroidManifest.xml", "android/app/src/main/java/.../MainActivity.java"]
     },
     {
       "step": 8,
-      "decision_reasoning": "GrappleSystem là core mechanic phức tạp nhất. Distance constraint + swing.",
-      "action_taken": "Tạo src/systems/GrappleSystem.js.",
-      "affected_files": ["src/systems/GrappleSystem.js"]
-    },
-    {
-      "step": 9,
-      "decision_reasoning": "CollisionSystem dùng AABB với MTV resolution.",
-      "action_taken": "Tạo src/systems/CollisionSystem.js.",
-      "affected_files": ["src/systems/CollisionSystem.js"]
-    },
-    {
-      "step": 10,
-      "decision_reasoning": "RenderSystem xử lý toàn bộ visual: camera, parallax, entities, UI.",
-      "action_taken": "Tạo src/systems/RenderSystem.js.",
-      "affected_files": ["src/systems/RenderSystem.js"]
-    },
-    {
-      "step": 11,
-      "decision_reasoning": "Thiết kế 3 levels ban đầu với độ khó tăng dần.",
-      "action_taken": "Tạo src/levels/levelData.js với 3 level definitions.",
-      "affected_files": ["src/levels/levelData.js"]
-    },
-    {
-      "step": 12,
-      "decision_reasoning": "Game.js là orchestrator trung tâm. FSM 5 states.",
-      "action_taken": "Tạo src/Game.js với game loop, state machine, level loading.",
-      "affected_files": ["src/Game.js"]
-    },
-    {
-      "step": 13,
-      "decision_reasoning": "Entry point và HTML shell.",
-      "action_taken": "Tạo src/main.js và index.html.",
-      "affected_files": ["src/main.js", "index.html"]
-    },
-    {
-      "step": 14,
-      "decision_reasoning": "Session 2: Thêm chế độ Endless (Flappy Bird style). Tạo EndlessMode module riêng biệt.",
-      "action_taken": "Tạo src/endless/EndlessMode.js, thêm ENDLESS_CONFIG, mở rộng Game.js với MODE_SELECT và ENDLESS states.",
-      "affected_files": ["src/config/index.js", "src/endless/EndlessMode.js", "src/Game.js"]
-    },
-    {
-      "step": 15,
-      "decision_reasoning": "Session 3: Thêm hệ thống độ khó cho Normal mode (Easy/Medium/Hard). Quyết định dùng procedural level generator thay vì hardcode 30 levels - scalable hơn, deterministic qua seeded RNG. Easy = hiện tại (chỉ platforms + grapple). Medium = thêm death walls (tường đỏ, chạm chết). Hard = death walls + enemies di chuyển theo loop path.",
-      "action_taken": "Thêm HAZARD_CONFIG vào config/index.js. Tạo Enemy entity (src/entities/Enemy.js) với waypoint-based path following, trail effect. Viết lại levelData.js với seeded procedural generator tạo 30 levels (3x10). Mỗi level tăng dần worldWidth (1500→4020px), số platforms (4→13), death walls (Medium: 2→11), enemies (Hard: 1→7).",
-      "affected_files": ["src/config/index.js", "src/entities/Enemy.js", "src/levels/levelData.js"]
-    },
-    {
-      "step": 16,
-      "decision_reasoning": "Mở rộng hệ thống va chạm và render cho hazards mới. CollisionSystem thêm checkDeathWalls() và checkEnemies() dùng AABB. RenderSystem thêm death wall rendering (glow, pulse, diagonal stripes) và enemy rendering (circle body, trail, eyes, mouth).",
-      "action_taken": "Cập nhật CollisionSystem.js và RenderSystem.js cho death walls + enemies. Death walls có hiệu ứng glow đỏ + hazard stripes. Enemies có motion trail + biểu cảm khuôn mặt.",
-      "affected_files": ["src/systems/CollisionSystem.js", "src/systems/RenderSystem.js"]
-    },
-    {
-      "step": 17,
-      "decision_reasoning": "Mở rộng Game.js: thêm DIFFICULTY_SELECT state (8 states tổng cộng). Navigation flow: MENU → MODE_SELECT → DIFFICULTY_SELECT → PLAYING. Esc key chain quay lại từng bước. Game state giờ lưu difficulty, activeLevels, deathWalls[], enemies[]. _updatePlaying() thêm enemy.update(dt) và hazard collision checks. _loadLevel() load death walls + tạo Enemy instances. HUD hiển thị difficulty name + color. WIN screen hiển thị difficulty info.",
-      "action_taken": "Viết lại Game.js với 8 states, difficulty selection UI, enemy update loop, hazard collision integration, enhanced HUD và WIN screen.",
-      "affected_files": ["src/Game.js"]
+      "decision_reasoning": "Viết tài liệu build APK bằng CMD chi tiết cho người dùng.",
+      "action_taken": "Tạo docs/BUILD_APK.md với hướng dẫn từng bước: yêu cầu hệ thống, build debug/release, ký APK, cài lên điện thoại, khắc phục sự cố.",
+      "affected_files": ["docs/BUILD_APK.md"]
     }
   ],
-  "overall_observation": "Session thứ 3 mở rộng game từ 3 levels thành 30 levels (3 difficulties x 10 maps). Procedural generation giữ codebase gọn (~200 dòng generator thay vì ~1500 dòng hardcode). Enemy AI dùng waypoint path following đơn giản nhưng hiệu quả. Architecture tiếp tục mở rộng tốt: thêm entity mới (Enemy), mở rộng systems (Collision, Render), thêm state (DIFFICULTY_SELECT). Bundle size tăng từ 7.5KB lên 10KB gzip - vẫn rất nhỏ cho 30 levels game."
+  "overall_observation": "Session thứ 4 chuyển game từ web-only sang cross-platform (web + Android). Touch controls dùng 4 on-screen buttons (left/right/jump/grapple) hoạt động song song với keyboard/mouse - tự detect thiết bị. Canvas scaling responsive giữ aspect ratio 2:1. Capacitor wrap thành Android app với WebView, landscape fullscreen. Bundle size 38KB (11KB gzip) - rất nhẹ cho APK."
 }
